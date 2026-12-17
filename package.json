@@ -1,0 +1,28 @@
+{
+  "name": "hexo-fluid-counter",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Self-hosted page-view counter for Hexo Fluid: LeanCloud-compatible + native API on Vercel + Neon.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Andy Zhang",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "docker compose up -d --wait db && vitest run",
+    "migrate": "tsx scripts/migrate.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.9.5",
+    "pg": "^8.13.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
