@@ -5,6 +5,7 @@ import { pgExecutor } from '../src/executor.js';
 
 export interface ImportRecord {
   createdAt?: string;
+  updatedAt?: string;
   objectId?: string;
   target: string;
   time: number;
@@ -13,6 +14,7 @@ export interface ImportRecord {
 export interface MergedCounter {
   count: number;
   createdAt: string | null;
+  updatedAt: string | null;
 }
 
 export function parseCsvLine(line: string): string[] {
@@ -66,6 +68,7 @@ export function parseJson(text: string): ImportRecord[] {
     const o = (r ?? {}) as Record<string, unknown>;
     return {
       createdAt: typeof o.createdAt === 'string' ? o.createdAt : undefined,
+      updatedAt: typeof o.updatedAt === 'string' ? o.updatedAt : undefined,
       objectId: typeof o.objectId === 'string' ? o.objectId : undefined,
       target: typeof o.target === 'string' ? o.target : '',
       time: Number(o.time ?? 0),
@@ -79,21 +82,23 @@ export function mergeCounters(records: ImportRecord[]): Map<string, MergedCounte
     const target = (r.target ?? '').trim();
     if (!target) continue;
     const time = Number(r.time) || 0;
+    const effUpdatedAt = r.updatedAt ?? r.createdAt ?? null;
     const cur = map.get(target);
     if (!cur) {
-      map.set(target, { count: time, createdAt: r.createdAt ?? null });
+      map.set(target, { count: time, createdAt: r.createdAt ?? null, updatedAt: effUpdatedAt });
     } else {
       cur.count += time;
       if (r.createdAt && (!cur.createdAt || r.createdAt < cur.createdAt)) cur.createdAt = r.createdAt;
+      if (effUpdatedAt && (!cur.updatedAt || effUpdatedAt > cur.updatedAt)) cur.updatedAt = effUpdatedAt;
     }
   }
   return map;
 }
 
 const IMPORT_SQL = `
-  insert into counters (target, count, created_at) values ($1, $2, $3)
+  insert into counters (target, count, created_at, updated_at) values ($1, $2, $3, $4)
   on conflict (target) do update
-    set count = counters.count + excluded.count, updated_at = now()
+    set count = counters.count + excluded.count, updated_at = greatest(counters.updated_at, excluded.updated_at)
 `;
 
 function csvField(v: string): string {
@@ -122,6 +127,7 @@ async function runImport(file: string, dsn: string, dryRun: boolean): Promise<vo
     ? parseJson(text)
     : parseCsv(text).map((r) => ({
         createdAt: r.createdAt,
+        updatedAt: r.updatedAt,
         objectId: r.objectId,
         target: r.target ?? '',
         time: Number(r.time ?? 0),
@@ -140,7 +146,12 @@ async function runImport(file: string, dsn: string, dryRun: boolean): Promise<vo
 
   const ex = pgExecutor(dsn);
   for (const [target, v] of merged) {
-    await ex.query(IMPORT_SQL, [target, v.count, v.createdAt ?? new Date().toISOString()]);
+    await ex.query(IMPORT_SQL, [
+      target,
+      v.count,
+      v.createdAt ?? new Date().toISOString(),
+      v.updatedAt ?? v.createdAt ?? new Date().toISOString(),
+    ]);
   }
   await ex.end?.();
   console.log(`Imported ${merged.size} targets (total PV ${total}).`);

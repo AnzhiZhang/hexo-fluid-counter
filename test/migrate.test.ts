@@ -32,4 +32,14 @@ describe('migrate parsing and merging', () => {
     expect(merged.get('/a/')?.createdAt).toBe('2026-01-01T00:00:00.000Z');
     expect(merged.get('/b/')?.count).toBe(2);
   });
+
+  it('tracks updatedAt as the latest across merged rows, falling back to createdAt', () => {
+    const merged = mergeCounters([
+      { target: '/a/', time: 3, createdAt: '2026-01-01T00:00:00.000Z', updatedAt: '2026-01-03T00:00:00.000Z' },
+      { target: '/a/', time: 4, createdAt: '2026-01-05T00:00:00.000Z', updatedAt: '2026-01-02T00:00:00.000Z' },
+      { target: '/b/', time: 2, createdAt: '2026-02-01T00:00:00.000Z' },
+    ]);
+    expect(merged.get('/a/')?.updatedAt).toBe('2026-01-03T00:00:00.000Z');
+    expect(merged.get('/b/')?.updatedAt).toBe('2026-02-01T00:00:00.000Z');
+  });
 });

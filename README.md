@@ -91,7 +91,8 @@ npm run migrate -- export --dsn "$DATABASE_URL"   # dump the merged table back o
 ```
 
 Records are merged by `target`: `count` is the sum of `time`, `created_at` is the earliest
-`createdAt`, and old `objectId` values are discarded (the schema assigns fresh ids).
+`createdAt`, `updated_at` is the latest `updatedAt`, and old `objectId` values are discarded
+(the schema assigns fresh ids).
 Use `--dry-run` to print the merge report before writing.
 
 ## API summary
