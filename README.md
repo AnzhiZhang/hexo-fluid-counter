@@ -10,13 +10,15 @@ designed to run on **Vercel + Neon (Postgres)**. One table, two APIs:
 
 ## How it works
 
-All traffic funnels through a single Vercel function, `api/[...path].ts`, which exports the
-Web-standard `fetch(request)` handler from `src/handler.ts`.
+Requests are served by explicit Vercel functions under `api/` — one file per route (Vercel's
+plain API functions do not support `[...path]` catch-all routing). Each is a thin wrapper that
+exports the Web-standard `fetch(request)` handler from `src/handler.ts`.
 
-- `/api/v1/*` reaches the function directly and dispatches on its own pathname.
-- `/1.1/*` is rewritten to `/api/1.1/*` by `vercel.json`, then normalized back to `/1.1/`
-  inside the handler. So `https://<your-domain>/1.1/classes/Counter` works exactly as
-  LeanCloud clients expect.
+- `/api/v1/*` is handled by `api/v1/counts.ts` and `api/v1/counts/increment.ts`.
+- `/1.1/*` is rewritten to `/api/1.1/*` by `vercel.json` (handled by
+  `api/1.1/classes/Counter.ts`, `api/1.1/classes/Counter/[id].ts`, and `api/1.1/batch.ts`),
+  then normalized back to `/1.1/` inside the handler. So
+  `https://<your-domain>/1.1/classes/Counter` works exactly as LeanCloud clients expect.
 
 Requests hit one shared `counters` table and are resolved with atomic SQL upserts, so
 concurrent increments never lose or duplicate a counter.
@@ -63,7 +65,7 @@ The concrete theme-side source lives in Hexo Fluid itself; this repo only provid
    );
    ```
 3. Push this repo to GitHub and import it into Vercel (no build step or framework preset
-   needed — the function is auto-detected under `api/`).
+   needed — the functions are auto-detected under `api/`).
 4. In the Vercel project settings, add the environment variables below.
 5. Redeploy.
 

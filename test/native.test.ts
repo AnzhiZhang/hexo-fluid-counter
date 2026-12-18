@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { handleRequest } from '../src/handler';
-import { upsert } from '../src/store';
-import { getExecutor, jsonOf, makeEnv, makeRequest, truncate } from './helpers';
+import { handleRequest } from '../src/handler.js';
+import { upsert } from '../src/store.js';
+import { getExecutor, jsonOf, makeEnv, makeRequest, truncate } from './helpers.js';
 
 beforeEach(truncate);
 

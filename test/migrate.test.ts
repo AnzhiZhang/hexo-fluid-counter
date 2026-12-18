@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mergeCounters, parseCsv, parseJson } from '../scripts/migrate';
+import { mergeCounters, parseCsv, parseJson } from '../scripts/migrate.js';
 
 describe('migrate parsing and merging', () => {
   it('parses CSV including quoted fields', () => {

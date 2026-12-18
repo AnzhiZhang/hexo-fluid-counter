@@ -1,5 +1,5 @@
-import { pgExecutor, type Executor } from '../src/executor';
-import type { Env } from '../src/handler';
+import { pgExecutor, type Executor } from '../src/executor.js';
+import type { Env } from '../src/handler.js';
 
 export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ?? 'postgres://postgres:postgres@localhost:5433/hfc_test';

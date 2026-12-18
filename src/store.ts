@@ -1,4 +1,4 @@
-import type { Executor, Row } from './executor';
+import type { Executor, Row } from './executor.js';
 
 export interface Counter {
   id: string;

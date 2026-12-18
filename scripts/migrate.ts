@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { pgExecutor } from '../src/executor';
+import { pgExecutor } from '../src/executor.js';
 
 export interface ImportRecord {
   createdAt?: string;

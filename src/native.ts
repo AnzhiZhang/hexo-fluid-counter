@@ -1,6 +1,6 @@
-import type { Executor } from './executor';
-import { findByTargets, upsert } from './store';
-import { json, nativeError } from './http';
+import type { Executor } from './executor.js';
+import { findByTargets, upsert } from './store.js';
+import { json, nativeError } from './http.js';
 
 const MAX_TARGETS = 50;
 const MAX_TARGET_LEN = 2048;

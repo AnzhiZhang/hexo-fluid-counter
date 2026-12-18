@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { findByTarget, findByTargets, incrementById, upsert } from '../src/store';
-import { getExecutor, truncate } from './helpers';
+import { findByTarget, findByTargets, incrementById, upsert } from '../src/store.js';
+import { getExecutor, truncate } from './helpers.js';
 
 beforeEach(truncate);
 

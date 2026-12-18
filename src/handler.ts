@@ -1,7 +1,7 @@
-import { neonExecutor, type Executor } from './executor';
-import { leancloudError, nativeError } from './http';
-import { handleLeancloud } from './leancloud';
-import { handleNative } from './native';
+import { neonExecutor, type Executor } from './executor.js';
+import { leancloudError, nativeError } from './http.js';
+import { handleLeancloud } from './leancloud.js';
+import { handleNative } from './native.js';
 
 export interface Env {
   DATABASE_URL: string;
@@ -48,7 +48,7 @@ export async function handleRequest(req: Request, env: Env): Promise<Response> {
   try {
     const ex = createExecutor(env);
     const url = new URL(req.url);
-    // On Vercel, /1.1/* is rewritten to /api/1.1/* so the catch-all function receives it.
+    // On Vercel, /1.1/* is rewritten to /api/1.1/* so the api/1.1/* functions receive it.
     // Normalize back so dispatch and the LeanCloud handler see the canonical /1.1/ path.
     if (url.pathname.startsWith('/api/1.1/')) {
       url.pathname = url.pathname.slice('/api'.length);

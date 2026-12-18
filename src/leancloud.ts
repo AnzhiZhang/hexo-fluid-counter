@@ -1,7 +1,7 @@
-import type { Executor } from './executor';
-import type { Counter } from './store';
-import { findByTarget, incrementById, upsert } from './store';
-import { json, leancloudError } from './http';
+import type { Executor } from './executor.js';
+import type { Counter } from './store.js';
+import { findByTarget, incrementById, upsert } from './store.js';
+import { json, leancloudError } from './http.js';
 
 function toLeancloud(c: Counter) {
   return {
